@@ -1,6 +1,24 @@
+import db from "#db/client";
 /** @returns the employee created according to the provided details */
 export async function createEmployee({ name, birthday, salary }) {
   // TODO
+  try {
+    const {
+      rows: [newlyCreatedEmployee],
+    } = await db.query(
+      `
+      INSERT INTO employees (name, birthday, salary)
+      VALUES ($1, $2, $3)
+      RETURNING *;
+    `,
+      [name, birthday, salary],
+    );
+
+    console.log(`NEWLY CREATED EMPLOYEE:`, newlyCreatedEmployee);
+    return newlyCreatedEmployee;
+  } catch (err) {
+    console.log(`ERROR CREATING A EMPLOYEE:`, err);
+  }
 }
 
 // === Part 2 ===
@@ -8,6 +26,13 @@ export async function createEmployee({ name, birthday, salary }) {
 /** @returns all employees */
 export async function getEmployees() {
   // TODO
+  const sql = `
+  SELECT *
+  FROM employees
+  `;
+  // destructuring object, but NOT the array. This is giving rows an alias of movies
+  const { rows: employees } = await db.query(sql);
+  return employees;
 }
 
 /**
@@ -16,6 +41,16 @@ export async function getEmployees() {
  */
 export async function getEmployee(id) {
   // TODO
+  const sql = `
+  SELECT *
+  FROM employees
+  WHERE id = $1
+  `;
+  // destructuring object, but NOT the array. This is giving rows an alias of movies
+  const {
+    rows: [employee],
+  } = await db.query(sql, [id]);
+  return employee;
 }
 
 /**
@@ -24,6 +59,18 @@ export async function getEmployee(id) {
  */
 export async function updateEmployee({ id, name, birthday, salary }) {
   // TODO
+  const sql = `
+    UPDATE employees
+    SET name = $2,
+    birthday = $3,
+    salary = $4
+  WHERE id = $1
+  RETURNING *
+  `;
+  const {
+    rows: [employee],
+  } = await db.query(sql, [id, name, birthday, salary]);
+  return employee;
 }
 
 /**
@@ -32,4 +79,13 @@ export async function updateEmployee({ id, name, birthday, salary }) {
  */
 export async function deleteEmployee(id) {
   // TODO
+  const sql = `
+  DELETE FROM employees
+  WHERE id = $1
+  RETURNING *
+  `;
+  const {
+    rows: [employee],
+  } = await db.query(sql, [id]);
+  return employee;
 }
